@@ -1,0 +1,88 @@
+-- Auto Gold Coin Teleport GUI
+
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+player.CharacterAdded:Connect(function(c)
+	char = c
+	hrp = c:WaitForChild("HumanoidRootPart")
+end)
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "GoldCoinFarm"
+ScreenGui.Parent = game.CoreGui
+
+local Frame = Instance.new("Frame")
+Frame.Parent = ScreenGui
+Frame.Size = UDim2.new(0, 240, 0, 140)
+Frame.Position = UDim2.new(0.5, -120, 0.5, -70)
+Frame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+Frame.Active = true
+Frame.Draggable = true
+
+local UICorner = Instance.new("UICorner")
+UICorner.Parent = Frame
+
+local Title = Instance.new("TextLabel")
+Title.Parent = Frame
+Title.Size = UDim2.new(1,0,0,35)
+Title.BackgroundTransparency = 1
+Title.Text = "Gold Coin Farm"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.TextScaled = true
+Title.Font = Enum.Font.SourceSansBold
+
+local FarmBtn = Instance.new("TextButton")
+FarmBtn.Parent = Frame
+FarmBtn.Size = UDim2.new(0,200,0,45)
+FarmBtn.Position = UDim2.new(0.5,-100,0,55)
+FarmBtn.BackgroundColor3 = Color3.fromRGB(70,70,70)
+FarmBtn.TextColor3 = Color3.new(1,1,1)
+FarmBtn.TextScaled = true
+FarmBtn.Font = Enum.Font.SourceSansBold
+FarmBtn.Text = "Collect All Coins"
+
+local BtnCorner = Instance.new("UICorner")
+BtnCorner.Parent = FarmBtn
+
+local farming = false
+
+FarmBtn.MouseButton1Click:Connect(function()
+	farming = not farming
+	
+	if farming then
+		FarmBtn.Text = "Stop Farming"
+		
+		while farming do
+			local folder = workspace:FindFirstChild("PickupItems")
+			
+			if folder and folder:FindFirstChild("Coins") then
+				for _, coin in pairs(folder.Coins:GetChildren()) do
+					if not farming then
+						break
+					end
+					
+					local targetPart = nil
+					
+					if coin:IsA("BasePart") then
+						targetPart = coin
+					else
+						targetPart = coin:FindFirstChildWhichIsA("BasePart")
+					end
+					
+					if targetPart and hrp then
+						hrp.CFrame = targetPart.CFrame
+						task.wait(0.15)
+					end
+				end
+			end
+			
+			task.wait(0.5)
+		end
+		
+	else
+		FarmBtn.Text = "Collect All Coins"
+	end
+end)
